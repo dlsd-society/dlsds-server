@@ -1,4 +1,4 @@
-const { PrismaClient } = require("@prisma/client");
+const { PrismaClient } = require('@prisma/client');
 
 const prisma = new PrismaClient();
 
@@ -8,7 +8,7 @@ async function generateUniqueId(hackathonId, prefix) {
     where: { hackathonId },
   });
   const nextNum = count + 1;
-  return `${prefix}-${String(nextNum).padStart(4, "0")}`;
+  return `${prefix}-${String(nextNum).padStart(4, '0')}`;
 }
 
 // Register participant
@@ -29,20 +29,22 @@ exports.registerParticipant = async (req, res) => {
 
     // Ensure hackathon exists
     const hackathon = await prisma.hackathon.findUnique({
-      where: { id: Number(hackathonId) },
+      where: { id: hackathonId },
     });
+
     if (!hackathon) {
-      return res.status(404).json({ message: "Hackathon not found" });
+      return res.status(404).json({ message: 'Hackathon not found' });
     }
 
     // Generate ID based on hackathon name+version
-    const prefix = hackathon.name.toUpperCase() + hackathon.version.replace(".", "");
+    const prefix =
+      hackathon.name.toUpperCase() + hackathon.version.replace('.', '');
     const registrationId = await generateUniqueId(hackathon.id, prefix);
 
     // Save participant
     const participant = await prisma.hackathonParticipant.create({
       data: {
-        id: registrationId,
+        registrationId,
         teamName,
         teamSize,
         soloPreference,
@@ -57,11 +59,11 @@ exports.registerParticipant = async (req, res) => {
     });
 
     res.status(201).json({
-      message: "Registration successful",
+      message: 'Registration successful',
       participant,
     });
   } catch (error) {
     console.error(error);
-    res.status(500).json({ message: "Error saving registration" });
+    res.status(500).json({ message: 'Error saving registration' });
   }
 };
