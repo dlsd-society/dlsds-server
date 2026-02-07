@@ -3,12 +3,12 @@ generator client {
 }
 
 datasource db {
-  provider = "postgresql"
+  provider = "mongodb"
   url      = env("DATABASE_URL")
 }
 
 model Admin {
-  id        Int      @id @default(autoincrement())
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
   name      String
   email     String   @unique
   password  String
@@ -16,26 +16,26 @@ model Admin {
 }
 
 model User {
-  id         Int      @id @default(autoincrement())
+  id         String   @id @default(auto()) @map("_id") @db.ObjectId
   name       String?
   email      String   @unique
-  password   String? // may be null for social login
-  provider   String? // "google" | "github" | "facebook" | "twitter"
-  providerId String?  @unique // the unique ID from OAuth provider
+  password   String?
+  provider   String?
+  providerId String?  @unique
   createdAt  DateTime @default(now())
   profilePic String?
-  linkedIn   String?   // ✅ New field
-  website    String?   // ✅ New field
-  about      String?   // ✅ New field
-  // Opposite relation
-  credentials Credential[]  
+  linkedIn   String?
+  website    String?
+  about      String?
+
+  credentials Credential[]
 }
 
 model Report {
-  id        Int      @id @default(autoincrement())
-  category  String // "Activity", "Audit Report", or "Annual Report"
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  category  String
   title     String
-  session   String? // Optional academic session or fiscal year
+  session   String?
   startDate DateTime
   endDate   DateTime
   fileUrl   String
@@ -44,7 +44,7 @@ model Report {
 }
 
 model Volunteer {
-  id            Int      @id @default(autoincrement())
+  id            String   @id @default(auto()) @map("_id") @db.ObjectId
   fullName      String
   contactNumber String
   email         String
@@ -56,7 +56,7 @@ model Volunteer {
 }
 
 model Partnership {
-  id            Int      @id @default(autoincrement())
+  id            String   @id @default(auto()) @map("_id") @db.ObjectId
   organisation  String
   contactPerson String
   email         String
@@ -68,37 +68,38 @@ model Partnership {
 }
 
 model Hackathon {
-  id        Int        @id @default(autoincrement())
-  name      String     // "FirstHack", "SecondHack", "WomenHack"
-  version   String     // "2025.1", "2025.2"
-  createdAt DateTime   @default(now())
-  updatedAt DateTime   @updatedAt
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  name      String
+  version   String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
   participants HackathonParticipant[]
 }
 
 model HackathonParticipant {
-  id               String   @id @unique
-  teamName         String
-  teamSize         String
-  soloPreference   String?
-  fullName         String
-  email            String
-  phone            String
-  cityState        String
-  experience       String
-  agreement        Boolean
-  createdAt        DateTime @default(now())
+  id             String   @id @default(auto()) @map("_id") @db.ObjectId
+   registrationId    String   @unique 
+  teamName       String
+  teamSize       String
+  soloPreference String?
+  fullName       String
+  email          String
+  phone          String
+  cityState      String
+  experience     String
+  agreement      Boolean
+  createdAt      DateTime @default(now())
 
-  // Relations
+  hackathonId String   @db.ObjectId
   hackathon   Hackathon @relation(fields: [hackathonId], references: [id])
-  hackathonId Int
 
   credentials Credential[]
 }
 
 model Internship {
-  id                String   @id @unique
+  id                String   @id @default(auto()) @map("_id") @db.ObjectId
+    registrationId    String   @unique   
   joinPreference    String
   fullName          String
   email             String
@@ -115,59 +116,56 @@ model Internship {
   internshipVersion String
   createdAt         DateTime @default(now())
 
-  // Opposite relation
   credentials Credential[]
 }
 
 model OtherInternship {
-  id                String   @id @unique
+  id                String   @id @default(auto()) @map("_id") @db.ObjectId
   fullName          String
   email             String
   phone             String
-  cityState         String  
-  institution       String  
-  areaOfInternship  String   // e.g., Research Internship, Campus Ambassador, etc.
+  cityState         String
+  institution       String
+  areaOfInternship  String
   otherAreaText     String?
   certificateOption String?
   agreement         Boolean
   internshipVersion String
   createdAt         DateTime @default(now())
 
-  // Opposite relation
   credentials Credential[]
 }
 
 model Credential {
-  id       Int      @id @default(autoincrement())
-  type     String // "CERTIFICATE" or "BADGE"
-  category String? // "WINNER", "RUNNER_UP", "PARTICIPANT" (only for badges)
-  code     String   @unique // public unique code (e.g., ZDS-ABC123)
+  id       String   @id @default(auto()) @map("_id") @db.ObjectId
+  type     String
+  category String?
+  code     String   @unique
   issuedAt DateTime @default(now())
-  fileUrl  String? // URL to PDF (cert) or PNG/SVG (badge)
+  fileUrl  String?
 
-  // Relations
-  user   User? @relation(fields: [userId], references: [id])
-  userId Int?
+  userId String? @db.ObjectId
+  user   User?   @relation(fields: [userId], references: [id])
 
+  internshipId String? @db.ObjectId
   internship   Internship? @relation(fields: [internshipId], references: [id])
-  internshipId String?
 
-  otherInternship OtherInternship? @relation(fields: [otherInternshipId], references: [id])
-  otherInternshipId String?
+  otherInternshipId String? @db.ObjectId
+  otherInternship   OtherInternship? @relation(fields: [otherInternshipId], references: [id])
 
+  participantId String? @db.ObjectId
   participant   HackathonParticipant? @relation(fields: [participantId], references: [id])
-  participantId String?
 }
 
 model BookSession {
-  id            Int      @id @default(autoincrement())
-  fullName      String
-  email         String
-  phone         String
-  state         String
-  city          String
-  organization  String
-  topics        String[] // selected topics
-  agreement     Boolean
-  createdAt     DateTime @default(now())
+  id           String   @id @default(auto()) @map("_id") @db.ObjectId
+  fullName     String
+  email        String
+  phone        String
+  state        String
+  city         String
+  organization String
+  topics       String[]
+  agreement    Boolean
+  createdAt    DateTime @default(now())
 }
