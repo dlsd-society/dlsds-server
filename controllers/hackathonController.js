@@ -1,4 +1,4 @@
-const { PrismaClient } = require("@prisma/client"); 
+const { PrismaClient } = require('@prisma/client');
 const prisma = new PrismaClient();
 
 // Create a Hackathon
@@ -30,18 +30,17 @@ exports.getHackathons = async (req, res) => {
 exports.getHackathonById = async (req, res) => {
   try {
     const { id } = req.params;
-
     const hackathon = await prisma.hackathon.findUnique({
-      where: { id: Number(id) },
+      where: { id },
       include: { participants: true },
     });
 
     if (!hackathon) {
-      return res.status(404).json({ message: "Hackathon not found" });
+      return res.status(404).json({ message: 'Hackathon not found' });
     }
 
     res.json(hackathon);
   } catch (error) {
     res.status(500).json({ error: error.message });
   }
-}; 
+};
