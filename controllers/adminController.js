@@ -52,7 +52,9 @@ exports.loginAdmin = async (req, res) => {
     const isMatch = await bcrypt.compare(password, admin.password);
     if (!isMatch) return res.status(400).json({ error: 'Invalid credentials' });
 
-    const token = jwt.sign({ adminId: admin.id }, process.env.JWT_SECRET, { expiresIn: '1d' });
+    const token = jwt.sign({ adminId: admin.id }, process.env.JWT_SECRET, {
+      expiresIn: '1d',
+    });
 
     res.json({ message: 'Login successful', token });
   } catch (err) {
@@ -83,17 +85,18 @@ exports.getHackathons = async (req, res) => {
 // Get hackathon participants
 exports.getHackathonParticipants = async (req, res) => {
   const { hackathonId } = req.params;
+  console.log(hackathonId);
   try {
     const participants = await prisma.hackathonParticipant.findMany({
-      where: { hackathonId: parseInt(hackathonId) },
-      include: { 
+      where: { hackathonId }, //string ObjectId
+      include: {
         hackathon: true,
-        credentials: true, 
-      }, // so you also see hackathon name/version
+        credentials: true,
+      },
     });
     res.json(participants);
   } catch (err) {
-    res.status(500).json({ message: "Error fetching participants" });
+    res.status(500).json({ message: 'Error fetching participants' });
   }
 };
 
@@ -102,7 +105,7 @@ exports.issueCertificate = async (req, res) => {
   const { userId, internshipId, fileUrl } = req.body;
 
   if (!userId || !internshipId) {
-    return res.status(400).json({ error: "Missing required fields" });
+    return res.status(400).json({ error: 'Missing required fields' });
   }
 
   try {
@@ -110,7 +113,7 @@ exports.issueCertificate = async (req, res) => {
 
     const certificate = await prisma.credential.create({
       data: {
-        type: "CERTIFICATE",
+        type: 'CERTIFICATE',
         code,
         fileUrl,
         userId,
@@ -124,13 +127,12 @@ exports.issueCertificate = async (req, res) => {
   }
 };
 
-
 // Issue Badges (Hackathons only)
 exports.issueBadge = async (req, res) => {
   const { participantIds, hackathonId, category, fileUrl } = req.body;
 
   if (!participantIds || participantIds.length === 0) {
-    return res.status(400).json({ error: "No participants selected" });
+    return res.status(400).json({ error: 'No participants selected' });
   }
 
   try {
@@ -153,7 +155,7 @@ exports.issueBadge = async (req, res) => {
 
       const badge = await prisma.credential.create({
         data: {
-          type: "BADGE",
+          type: 'BADGE',
           category, // "WINNER" | "RUNNER_UP" | "PARTICIPANT"
           code,
           fileUrl,
@@ -170,8 +172,8 @@ exports.issueBadge = async (req, res) => {
       badges: createdBadges,
     });
   } catch (err) {
-    console.error("Error issuing badges:", err);
-    res.status(500).json({ error: "Error issuing badges" });
+    console.error('Error issuing badges:', err);
+    res.status(500).json({ error: 'Error issuing badges' });
   }
 };
 
@@ -179,7 +181,7 @@ exports.issueBadge = async (req, res) => {
 exports.verifyCredential = async (req, res) => {
   const { code } = req.params;
   try {
-    console.log("Looking for code:", code);
+    console.log('Looking for code:', code);
     const credential = await prisma.credential.findUnique({
       where: { code },
       include: {
@@ -190,7 +192,7 @@ exports.verifyCredential = async (req, res) => {
     });
 
     if (!credential) {
-      return res.status(404).json({ error: "Credential not found" });
+      return res.status(404).json({ error: 'Credential not found' });
     }
 
     res.json({
@@ -204,7 +206,7 @@ exports.verifyCredential = async (req, res) => {
       internship: credential.internship || null,
     });
   } catch (err) {
-    res.status(500).json({ error: "Verification failed" });
+    res.status(500).json({ error: 'Verification failed' });
   }
 };
 
