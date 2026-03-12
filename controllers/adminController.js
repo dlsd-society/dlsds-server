@@ -66,7 +66,21 @@ exports.loginAdmin = async (req, res) => {
 exports.getInternships = async (req, res) => {
   try {
     const internships = await prisma.internship.findMany();
-    res.json(internships);
+
+    const users = await prisma.user.findMany({
+      select: { email: true, id: true },
+    });
+
+    // Create a lookup map
+    const userMap = new Map(users.map((u) => [u.email, u.id]));
+
+    const result = internships.map((i) => ({
+      ...i,
+      userId: userMap.get(i.email) || null, // ✅ key part
+      isRegistered: userMap.has(i.email), // ✅ boolean flag
+    }));
+
+    res.json(result);
   } catch (err) {
     res.status(500).json({ error: err.message });
   }
@@ -103,7 +117,12 @@ exports.getHackathonParticipants = async (req, res) => {
 // Issue Certificates (Internships only)
 exports.issueCertificate = async (req, res) => {
   const { userId, internshipId, fileUrl } = req.body;
-
+  if (!userId) {
+    return res.status(400).json({
+      error: 'User is not registered in portal',
+    });
+  }
+  console.log(userId, internshipId, fileUrl);
   if (!userId || !internshipId) {
     return res.status(400).json({ error: 'Missing required fields' });
   }
@@ -181,7 +200,7 @@ exports.issueBadge = async (req, res) => {
 exports.verifyCredential = async (req, res) => {
   const { code } = req.params;
   try {
-    console.log('Looking for code:', code);
+    // console.log('Looking for code:', code);
     const credential = await prisma.credential.findUnique({
       where: { code },
       include: {
