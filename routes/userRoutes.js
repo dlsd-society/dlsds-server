@@ -78,7 +78,7 @@ router.get(
 
     // ✅ redirect to frontend with token
     res.redirect(
-      `${process.env.CLIENT_URL}/user/google-success?token=${token}`,
+      `${process.env.CLIENT_URL}user/google-success?token=${token}`,
     );
   },
 );
