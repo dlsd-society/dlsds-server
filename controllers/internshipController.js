@@ -1,13 +1,13 @@
-const { PrismaClient } = require("@prisma/client");
+const { PrismaClient } = require('@prisma/client');
 const prisma = new PrismaClient();
 
-const INTERNSHIP_VERSION = "INTERNSHIP2025";
+const INTERNSHIP_VERSION = 'INTERNSHIP2025';
 
 async function generateUniqueId() {
   const prefix = INTERNSHIP_VERSION;
   const count = await prisma.internship.count();
   const nextNum = count + 1;
-  return prefix + String(nextNum).padStart(4, "0");
+  return prefix + String(nextNum).padStart(4, '0');
 }
 
 exports.registerInternship = async (req, res) => {
@@ -32,7 +32,7 @@ exports.registerInternship = async (req, res) => {
 
     const registration = await prisma.internship.create({
       data: {
-        id: registrationId,
+        registrationId,
         joinPreference,
         fullName,
         email,
@@ -53,6 +53,6 @@ exports.registerInternship = async (req, res) => {
     res.status(201).json(registration);
   } catch (error) {
     console.error(error);
-    res.status(500).json({ message: "Error saving internship registration" });
+    res.status(500).json({ message: 'Error saving internship registration' });
   }
 };
