@@ -1,9 +1,15 @@
 ## MONGO-DB
 
-## CREDENTIALS
+## LOGIN CREDENTIALS
 
 Admin login:
 ------------
-"name": "Jd Admin",
-"email": "jyotirmoydas12@gmail.com",
-"password": "Abc@12345" 
+"name": "admin",
+"email": "admin@gmail.com",
+"password": "testtest" 
+
+User login:
+------------
+"name": "Test User",
+"email": "test@test.com",
+"password": "testtest"
